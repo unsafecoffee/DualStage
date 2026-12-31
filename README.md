@@ -81,7 +81,7 @@
 dotnet publish TouPing.csproj -c Release -o dist/Windows
 ```
 
-如需生成带许可文件和 SHA-256 校验值的完整压缩包，请在 PowerShell 7 中运行 `./Build-Release.ps1 -Version 1.2.3`，将示例版本替换为实际版本。维护者推送 `v主版本.次版本.修订号` 格式的标签后，GitHub Actions 会编译并发布正式版。推送到 main 或手动运行工作流只验证构建，不发布。
+如需生成带许可文件和 SHA-256 校验值的完整压缩包，请在 PowerShell 7 中运行 `./Build-Release.ps1 -Version 1.2.3`，将示例版本替换为实际版本。维护者推送 `v主版本.次版本.修订号` 格式的标签后，GitHub Actions 会编译并发布正式版。推送到 main 只验证构建。也可从 Actions → Windows release → Run workflow 选择 main，填写未使用的正式版本标签来发布。留空只验证构建。
 
 `Desk.cs` 和 `Main.xaml` 管理控制台，`Project.cs` 负责工程读写，`Output.cs` 和 `Player.cs` 控制媒体输出，`Slides.cs` 和 `Picker.cs` 负责原生放映、批注和选页。
 
