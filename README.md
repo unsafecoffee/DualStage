@@ -1,8 +1,8 @@
 # 投屏软件
 
-## [⬇ 下载最新版 · Windows x64 免安装版](https://github.com/unsafecoffee/tou-ping/releases/download/v0.1.4/tou-ping-0.1.4-win-x64.zip)
+## [⬇ 下载最新版 · Windows x64 免安装版](https://github.com/unsafecoffee/tou-ping/releases/latest/download/tou-ping-win-x64.zip)
 
-**v0.1.4 预览版** · ZIP 约 150 MiB · [版本说明与校验值](https://github.com/unsafecoffee/tou-ping/releases/tag/v0.1.4) · [所有版本](https://github.com/unsafecoffee/tou-ping/releases)
+[![最新正式版](https://img.shields.io/github/v/release/unsafecoffee/tou-ping?label=latest&color=2563eb)](https://github.com/unsafecoffee/tou-ping/releases/latest) · [版本说明与校验值](https://github.com/unsafecoffee/tou-ping/releases/latest) · [所有版本](https://github.com/unsafecoffee/tou-ping/releases)
 
 下载后**完整解压 ZIP**，双击 `投屏软件.exe` 即可启动。请保留同目录下的 DLL 和 `libvlc` 文件夹。无需单独安装 .NET，放映 PPT 需安装 Microsoft PowerPoint 或 WPS 演示。
 
@@ -47,7 +47,7 @@
 - **现场排练**。监看画面可能包含其他置顶窗口。正式使用前请在现场设备上检查触控、动画、嵌入音视频和试听设备。视频按原比例解码，最高 1920 × 1080，格式支持取决于解码组件。
 
 <details>
-<summary>预览版验证范围与已知限制</summary>
+<summary>验证范围与已知限制</summary>
 
 已在 1920 × 1080 扩展屏上用 PowerPoint 和 WPS 测试指定页起播、翻页、切换窗口、预览其他素材，以及主控结束和原生退出。还测试了工程迁移、图片切换、音乐独立播放、视频首帧预览、跳转和结束状态。
 
@@ -64,7 +64,9 @@
 dotnet publish TouPing.csproj -c Release -o dist/Windows
 ```
 
-分发时需附上依赖许可文件。`Desk.cs` 和 `Main.xaml` 管理控制台，`Project.cs` 负责工程读写，`Output.cs` 和 `Player.cs` 控制媒体输出，`Slides.cs` 和 `Picker.cs` 负责原生放映、批注和选页。
+如需生成带许可文件和 SHA-256 校验值的完整压缩包，请在 PowerShell 7 中运行 `./Build-Release.ps1 -Version 1.2.3`，将示例版本替换为实际版本。维护者推送 `v主版本.次版本.修订号` 格式的标签后，GitHub Actions 会编译并发布正式版。推送到 main 或手动运行工作流只验证构建，不发布。
+
+`Desk.cs` 和 `Main.xaml` 管理控制台，`Project.cs` 负责工程读写，`Output.cs` 和 `Player.cs` 控制媒体输出，`Slides.cs` 和 `Picker.cs` 负责原生放映、批注和选页。
 
 | 启动参数 | 测试内容 |
 | --- | --- |
