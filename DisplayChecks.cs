@@ -104,8 +104,22 @@ public partial class Desk
         Snap("before",0);
         Take(false);
         log(notice.Text);
-        Wait(1200);
+        // PowerPoint briefly shows its native navigation buttons after input.
+        Wait(useWps ? 1200 : 4500);
         Snap("second",2);
+        var overlay = (Grid)pens.Overlay.Content;
+        var strip = (StackPanel)overlay.Children.OfType<Border>().First(b=>b.Child is StackPanel).Child;
+        void ToolClick(string name) => strip.Children.OfType<Button>().First(b=>(string)b.Content==name)
+            .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        ToolClick("滑动");
+        Wait(300);
+        TouchGesture(pens.Overlay,false,-240);
+        Wait(500);
+        Snap("touch-next",3);
+        TouchGesture(pens.Overlay,false,240);
+        Wait(500);
+        Snap("touch-back",2);
+        ToolClick("指针");
         var image=project.Copy(Path.Combine(dir,"second.png"),"");
         var another=project.Copy(path,"");
         var clipPath=Path.Combine(dir,"silent.avi");
@@ -174,7 +188,7 @@ public partial class Desk
         Sample(BackgroundView, 900);
         Snap("stop",0);
         Take(true);
-        Wait(1000);
+        Wait(useWps ? 1000 : 4500);
         Snap("first",1);
         Sample(deck.ExitShow, 1400);
         Snap("native-exit",0);

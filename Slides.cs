@@ -342,7 +342,7 @@ public class Pens
     };
     readonly Button label;
     bool pinned;
-    public Pens(Screen target, Slides slides, Action end)
+    public Pens(Screen target, Slides slides, Action end, StackPanel music = null)
     {
         var root = new Grid();
         root.Children.Add(pad);
@@ -363,10 +363,34 @@ public class Pens
                 slides.Go(n);
         });
         Add("▶", () => slides.Step(1));
-        Add("指针", () => Mode(InkCanvasEditingMode.None));
-        Add("画笔", () => Pen(false));
-        Add("荧光", () => Pen(true));
-        Add("橡皮", () => Mode(InkCanvasEditingMode.EraseByStroke));
+        var swipe = new Border { Background = new SolidColorBrush(Color.FromArgb(1,0,0,0)), Visibility = Visibility.Collapsed };
+        root.Children.Insert(1,swipe);
+        _ = new Gestures(swipe) { Release = (point,drag) =>
+        {
+            if (Math.Abs(drag.X)>60 && Math.Abs(drag.X)>Math.Abs(drag.Y)) slides.Step(-Math.Sign(drag.X));
+            else if (drag.Length < 15) slides.Step(point.X < swipe.ActualWidth*.25 ? -1 : 1);
+        }};
+        void Pointer()
+        {
+            swipe.Visibility = Visibility.Collapsed;
+            Mode(InkCanvasEditingMode.None);
+        }
+        Add("指针", Pointer);
+        Add("滑动", () => { Mode(InkCanvasEditingMode.None); swipe.Visibility = Visibility.Visible; });
+        if (music != null)
+        {
+            var musicBar = new Border { Background = bar.Background, Padding = new Thickness(6), CornerRadius = new(10),
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0,20,0,0),
+                Child = music, Visibility = Visibility.Collapsed };
+            root.Children.Add(musicBar);
+            Add("音乐",()=>musicBar.Visibility = musicBar.IsVisible ? Visibility.Collapsed : Visibility.Visible);
+            var close = new Button { Content = "收起", Padding = new Thickness(12) };
+            close.Click += (_,_) => musicBar.Visibility = Visibility.Collapsed;
+            music.Children.Add(close);
+        }
+        Add("画笔", () => { Pointer(); Pen(false); });
+        Add("荧光", () => { Pointer(); Pen(true); });
+        Add("橡皮", () => { Pointer(); Mode(InkCanvasEditingMode.EraseByStroke); });
         Add("撤销", () =>
         {
             if (pad.Strokes.Count > 0)
@@ -396,6 +420,7 @@ public class Pens
             };
             item.Click += (_, _) =>
             {
+                Pointer();
                 pad.DefaultDrawingAttributes.Color = color;
                 Mode(InkCanvasEditingMode.Ink);
             };
@@ -433,7 +458,7 @@ public class Pens
             more.ContextMenu.PlacementTarget = more;
             more.ContextMenu.IsOpen = true;
         };
-        Add("收起", Collapse);
+        Add("收起", () => { Pointer(); Collapse(); });
         Overlay = Native.Layer(target, root, true);
         pad.DefaultDrawingAttributes.Color = Colors.Red;
         pad.DefaultDrawingAttributes.Width = pad.DefaultDrawingAttributes.Height = 5;
@@ -446,7 +471,7 @@ public class Pens
         Page(slides.Page, slides.Count);
         timer.Tick += (_, _) =>
         {
-            if (!pinned && !bar.IsMouseOver && pad.EditingMode == InkCanvasEditingMode.None)
+            if (!swipe.IsVisible && !pinned && !bar.IsMouseOver && pad.EditingMode == InkCanvasEditingMode.None)
                 Collapse();
         };
         bar.PreviewMouseDown += (_, _) =>

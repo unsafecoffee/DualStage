@@ -6,7 +6,16 @@ public class Player : IDisposable
     public readonly LibVLCSharp.Shared.MediaPlayer P = new(Engine);
     public Action Finished, Failed;
     public Asset Item;
+    public readonly SoundOutput Sound = new();
     public string Device;
+    public bool Audible { get; private set; }
+
+    public void Route(string id)
+    {
+        if (id == Device) return;
+        Device = id;
+        if (Audible && !Ended) Sound.Open(id);
+    }
     public bool Ended;
     int generation, w, h, stride;
     long start;
@@ -17,6 +26,7 @@ public class Player : IDisposable
     WriteableBitmap frame;
     public Player(bool video)
     {
+        Sound.Bind(P);
         if (video)
         {
             P.SetVideoFormatCallbacks(Format, null);
@@ -115,9 +125,9 @@ public class Player : IDisposable
         if (silent)
             media.AddOption(":no-audio");
         pauseOnFrame = paused;
-        if (Device != null)
-            P.SetOutputDevice(Device);
-        P.Volume = volume;
+        Audible = !silent;
+        Sound.Volume = volume;
+        if (Audible) Sound.Open(Device);
         if (!P.Play(media))
             throw new IOException("无法播放素材");
     }
@@ -125,7 +135,9 @@ public class Player : IDisposable
     public void Clear()
     {
         Item = null;
+        Audible = false;
         P.Stop();
+        Sound.Close();
         generation++;
         Ended = false;
         dirty = false;

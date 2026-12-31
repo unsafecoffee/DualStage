@@ -20,7 +20,7 @@ $root = Split-Path ($line.Split('[')[1].TrimEnd(']')) -Parent
 & $dotnet publish "$PSScriptRoot/TouPing.csproj" -c Release -r win-x64 --self-contained true -o $publish "-p:Version=$Version" -p:DebugType=None -p:DebugSymbols=false
 if ($LASTEXITCODE) { throw 'dotnet publish failed' }
 
-foreach ($file in 'README.md','LICENSE','LGPL-2.1.txt','docs') {
+foreach ($file in 'README.md','LICENSE','LGPL-2.1.txt','NAudio-LICENSE.txt','docs') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $publish -Recurse
 }
 Copy-Item "$PSScriptRoot/README.md" "$publish/使用说明.txt"
@@ -30,7 +30,7 @@ Copy-Item "$root/ThirdPartyNotices.txt" "$publish/DotNet-Notices.txt"
 [IO.Compression.ZipFile]::CreateFromDirectory($publish, $zip, [IO.Compression.CompressionLevel]::Fastest, $false)
 $archive = [IO.Compression.ZipFile]::OpenRead($zip)
 try {
-    foreach ($file in '投屏软件.exe','投屏软件.dll','coreclr.dll','PresentationFramework.dll','libvlc/win-x64/libvlc.dll','LICENSE','LGPL-2.1.txt','DotNet-LICENSE.txt','DotNet-Notices.txt','使用说明.txt','docs/main.png') {
+    foreach ($file in '投屏软件.exe','投屏软件.dll','coreclr.dll','PresentationFramework.dll','libvlc/win-x64/libvlc.dll','LICENSE','LGPL-2.1.txt','NAudio.Core.dll','NAudio.Wasapi.dll','NAudio-LICENSE.txt','DotNet-LICENSE.txt','DotNet-Notices.txt','使用说明.txt','docs/main.png') {
         if (!$archive.GetEntry($file).Length) { throw "Missing package file: $file" }
     }
     if ($archive.Entries.FullName -match '\.(pdb|log|pptx?|touping)$') { throw 'Unexpected files in package' }

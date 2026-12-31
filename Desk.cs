@@ -9,6 +9,7 @@ public partial class Desk : Window
     [STAThread]
     public static int Main(string[] args)
     {
+        AppContext.SetSwitch("Switch.System.Windows.Input.Stylus.EnablePointerSupport", true);
         var app = new Application
         {
             ShutdownMode = ShutdownMode.OnMainWindowClose
@@ -262,12 +263,12 @@ public partial class Desk : Window
             "单曲循环" => "列表循环",
             _ => "顺序播放"
         };
-        volume.ValueChanged += (_, _) => music.P.Volume = (int)volume.Value;
+        volume.ValueChanged += (_, _) => music.Sound.Volume = (int)volume.Value;
         mute.Click += (_, _) =>
         {
             muted = !muted;
             mute.Content = muted ? "取消静音" : "静音";
-            music.P.Mute = program.P.Mute = preview.P.Mute = muted;
+            music.Sound.Mute = program.Sound.Mute = preview.Sound.Mute = muted;
         };
         BindSeek(seek, music);
         BindSeek(preSeek, preview);
@@ -312,6 +313,8 @@ public partial class Desk : Window
         Groups();
         Refresh();
         UpdateScreens();
+        ReadSound();
+        screens.SelectionChanged += (_, _) => RefreshSound();
         Status();
         notice.Text = "导入文件或将文件夹拖到窗口中";
         Controls();
@@ -458,6 +461,8 @@ public partial class Desk : Window
     ContextMenu Settings()
     {
         var m = new ContextMenu();
+        m.Items.Add(Entry("投屏环境检测与声音设置", Diagnostics));
+        m.Items.Add(new Separator());
         foreach (bool use in new[]
         {
             false,
@@ -476,36 +481,6 @@ public partial class Desk : Window
                 if (selected?.Kind == "演示文稿")
                     Select(selected);
             }));
-        foreach (var p in new[]
-        {
-            music,
-            program,
-            preview
-        }
-
-        )
-        {
-            var sub = new MenuItem
-            {
-                Header = p == music ? "音乐设备" : p == program ? "视频设备" : "试听设备"
-            };
-            sub.Items.Add(Entry(p == preview ? "关闭试听" : "系统默认", () =>
-            {
-                p.Device = null;
-                if (p == preview)
-                    preview.Clear();
-                else
-                    p.P.SetOutputDevice(null);
-            }));
-            foreach (var dev in p.P.AudioOutputDeviceEnum ?? [])
-                sub.Items.Add(Entry((p.Device == dev.DeviceIdentifier ? "✓ " : "") + dev.Description, () =>
-                {
-                    p.Device = dev.DeviceIdentifier;
-                    p.P.SetOutputDevice(p.Device);
-                }));
-            m.Items.Add(sub);
-        }
-
         m.Items.Add(Entry("刷新显示器", UpdateScreens));
         m.Items.Add(Entry("取消默认背景", () =>
         {

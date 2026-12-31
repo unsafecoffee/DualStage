@@ -10,6 +10,23 @@ public static class Checks
         string log = Path.Combine(Project.Home, "check.txt");
         File.WriteAllText(log, dir + "\n");
         void Log(string msg) => File.AppendAllText(log, msg + "\n");
+        var home = Project.Home;
+        Project.Home = dir;
+        try { return RunIsolated(app, args, dir, Log); }
+        finally { Project.Home = home; }
+    }
+
+    static int RunIsolated(Application app, string[] args, string dir, Action<string> Log)
+    {
+        if (args.Contains("media") || args.Contains("sound"))
+        {
+            var desk = new Desk { WindowStartupLocation = WindowStartupLocation.Manual, Left = 50, Top = 50 };
+            app.MainWindow = desk;
+            desk.Show();
+            try { desk.TestMedia(args.Last(), args.Contains("sound"), Log); }
+            finally { desk.Close(); }
+            return 0;
+        }
         if (args.Contains("video-end"))
         {
             var desk = new Desk();

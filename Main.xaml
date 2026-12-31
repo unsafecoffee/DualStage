@@ -24,6 +24,7 @@
 </StackPanel></DockPanel></Border>
 <Border DockPanel.Dock="Bottom" Padding="21,7" Background="#E9EEF6"><DockPanel>
 <TextBlock DockPanel.Dock="Right" Name="state" Foreground="#45577A" FontSize="12"/>
+<TextBlock DockPanel.Dock="Right" Name="routeHint" Margin="0,0,14,0" Foreground="#A34B08" FontSize="12" MaxWidth="340"/>
 <TextBlock Name="notice" Foreground="#45577A" FontSize="12"/></DockPanel></Border>
 <Border DockPanel.Dock="Left" Background="White" Width="248" Padding="16,18,16,8">
 <DockPanel>
@@ -68,5 +69,4 @@
 <TextBlock Name="liveHint" Text="暂未投屏" Margin="0,14,0,0" Foreground="#ADBCD4"/></StackPanel>
 <Image Name="liveImage"/></Grid></Border></DockPanel></Border>
 </Grid></Grid></DockPanel></Window>
-
 

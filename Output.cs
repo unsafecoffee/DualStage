@@ -18,6 +18,7 @@ public partial class Desk
 
     void Displays(object sender, EventArgs e) => Dispatcher.BeginInvoke(() =>
     {
+        probe?.Close();
         Disconnect();
         UpdateScreens();
         notice.Text = "显示配置变化，请确认输出目标后重新开启";
@@ -103,7 +104,7 @@ public partial class Desk
             Cursor = Cursors.None
         };
         screen = s;
-        output = Native.Layer(screen, surface);
+        output = Native.Layer(screen, CreateStage());
         Native.SetThreadExecutionState(0x80000003);
         Status();
         BackgroundView();
@@ -118,6 +119,9 @@ public partial class Desk
         output = null;
         screen = null;
         surface = null;
+        scene = viewport = null;
+        stageBar = null;
+        ink = null;
         Native.SetThreadExecutionState(0x80000000);
         Status();
         liveHint.Text = "暂未投屏";
@@ -145,6 +149,7 @@ public partial class Desk
             return;
         if (cover == null)
         {
+            if (stageBar != null) { Draw(InkCanvasEditingMode.None); HideBar(); }
             cover = Native.Layer(screen, new Grid { Background = Brushes.Black, Cursor = Cursors.None });
             black.Content = "取消黑屏";
             liveImage.Source = null;
@@ -156,6 +161,7 @@ public partial class Desk
             cover = null;
             black.Content = "黑屏";
             liveImage.Source = surface.Source;
+            monitorDirty = Photo;
             liveHint.Text = current == null ? "默认黑色背景" : "";
         }
         UpdateOutputNotice();
@@ -173,6 +179,8 @@ public partial class Desk
         pens = null;
         deck?.Dispose();
         deck = null;
+        ResetStage();
+        drawings.Clear();
         program.Clear();
         current = null;
         if (surface != null)
@@ -196,6 +204,7 @@ public partial class Desk
         {
             surface.Source = liveImage.Source = Picture(project.Full(bg));
             current = bg;
+            LiveControls();
             liveName.Text = bg.Name;
             liveHint.Text = "";
             UpdateOutputNotice();
@@ -328,9 +337,10 @@ public partial class Desk
                     return;
                 }
 
+                RefreshSound();
                 if (preview.Device == null || preview.Device == music.Device || preview.Device == program.Device)
                 {
-                    notice.Text = "请在设置中选择独立的试听设备";
+                    notice.Text = "请在设置 → 投屏环境检测与声音设置中选择独立的试听设备";
                     return;
                 }
 
@@ -357,13 +367,14 @@ public partial class Desk
         Tool(p, "+10s", () => v.P.Time = Math.Min(v.P.Length, v.P.Time + 10000));
         if (v == program)
         {
-            var slider = new Slider
+            var slider = videoVolume = new Slider
             {
                 Width = 68,
+                IsEnabled = !current.Silent,
                 Maximum = 100,
                 Value = current.Silent ? 0 : 80
             };
-            slider.ValueChanged += (_, _) => program.P.Volume = (int)slider.Value;
+            slider.ValueChanged += (_, _) => program.Sound.Volume = (int)slider.Value;
             p.Children.Add(slider);
         }
     }
@@ -409,6 +420,12 @@ public partial class Desk
             liveSeek.Visibility = Visibility.Visible;
             MediaTools(liveTools, program);
         }
+        else if (Photo && scene != null)
+        {
+            Tool(liveTools,"上一张",()=>ChangePhoto(-1));
+            Tool(liveTools,"下一张",()=>ChangePhoto(1));
+            Tool(liveTools,"工具栏",()=>ShowBar());
+        }
     }
 
     void Take(bool beginning)
@@ -440,7 +457,7 @@ public partial class Desk
                 deck.Start(screen, n);
                 output.Topmost = false;
                 Native.BehindShow(new WindowInteropHelper(output).Handle, deck.ShowHandle);
-                pens = new Pens(screen, deck, BackgroundView);
+                pens = new Pens(screen, deck, BackgroundView, MusicStrip());
             }
             else if (current.Kind == "图片")
                 surface.Source = liveImage.Source = image;
@@ -460,15 +477,17 @@ public partial class Desk
     {
         if (!current.Silent && music.P.IsPlaying)
             music.P.SetPause(true);
-        program.Load(project, current, current.Silent, 80, start);
-        program.P.Mute = muted;
+        RefreshSound();
+        program.Load(project, current, current.Silent, program.Item == current ? program.Sound.Volume : 80, start);
+        program.Sound.Mute = muted;
         UpdateOutputNotice();
     }
 
     void Music(Asset a)
     {
+        RefreshSound();
         music.Load(project, a, false, (int)volume.Value);
-        music.P.Mute = muted;
+        music.Sound.Mute = muted;
         song = a;
         track.Text = a.Name;
     }
@@ -494,6 +513,11 @@ public partial class Desk
     void BindSeek(Slider slider, Player v)
     {
         slider.IsMoveToPointEnabled = true;
+        slider.ValueChanged += (_,_) =>
+        {
+            if (slider.IsMouseOver && Mouse.LeftButton==MouseButtonState.Pressed && !slider.IsMouseCaptureWithin &&
+                v.Item!=null && v.P.IsSeekable) v.P.Position=(float)(slider.Value/100);
+        };
         slider.PreviewMouseLeftButtonUp += (_, _) =>
         {
             if (v.Item != null && v.P.IsSeekable)
@@ -518,8 +542,10 @@ public partial class Desk
                 liveImage.Source = v;
         }
 
+        if (ticks % 60 == 0) RefreshSound();
         if (ticks % 5 != 0)
             return;
+        StageTick();
         if (deck != null && pens != null && output != null)
         {
             if (!deck.IsShowing)
@@ -571,7 +597,7 @@ public partial class Desk
 
         )
         {
-            if (!s.IsMouseCaptureWithin)
+            if (!s.IsMouseCaptureWithin && !(s == liveSeek && stageBar?.IsMouseCaptureWithin == true))
                 s.Value = p.Item == null ? 0 : Math.Max(0, p.P.Position * 100);
             s.ToolTip = Time(p.P.Time) + " / " + Time(p.P.Length);
             if (p.Item?.Kind == "视频")
