@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<OutputType>WinExe</OutputType>
+<TargetFramework>net10.0-windows</TargetFramework>
+<VlcWindowsX86Enabled>false</VlcWindowsX86Enabled><VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms>
+<AssemblyName>投屏软件</AssemblyName>
+<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+<SelfContained>true</SelfContained>
+<ApplicationManifest>app.manifest</ApplicationManifest>
+<DefaultItemExcludes>$(DefaultItemExcludes);dist/**</DefaultItemExcludes>
+</PropertyGroup>
+<ItemGroup>
+<PackageReference Include="LibVLCSharp" Version="3.10.2"/>
+<PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24"/>
+</ItemGroup>
+</Project>
+
+
