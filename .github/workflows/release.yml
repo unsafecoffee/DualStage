@@ -5,6 +5,12 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: '正式发布标签（如 v0.2.0），留空仅验证构建'
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -27,24 +33,41 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Build and verify Windows x64 package
+        id: build
+        env:
+          REQUESTED_TAG: ${{ inputs.release_tag }}
         shell: pwsh
         run: |
           $version = '0.0.0'
-          if ($env:GITHUB_REF_TYPE -eq 'tag') {
-            if ($env:GITHUB_REF_NAME -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+          $tag = ''
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF_TYPE -eq 'tag') {
+            $tag = $env:GITHUB_REF_NAME
+          } elseif ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:REQUESTED_TAG) {
+            if ($env:GITHUB_REF -ne 'refs/heads/main') { throw 'Manual releases must use main' }
+            $tag = $env:REQUESTED_TAG
+          }
+          if ($tag) {
+            if ($tag -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z') {
               throw 'Expected a stable release tag like v1.2.3'
             }
-            $version = $env:GITHUB_REF_NAME.Substring(1)
+            $version = $tag.Substring(1)
+            "tag=$tag" | Add-Content $env:GITHUB_OUTPUT
           }
           ./Build-Release.ps1 -Version $version
           Get-Content dist/tou-ping-win-x64.zip.sha256 | Add-Content $env:GITHUB_STEP_SUMMARY
       - name: Publish tagged release
-        if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+        if: steps.build.outputs.tag != '' && !github.event.deleted
         shell: pwsh
         env:
+          RELEASE_TAG: ${{ steps.build.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = $env:GITHUB_REF_NAME
+          $tag = $env:RELEASE_TAG
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            # Create only. Existing tags are never moved or overwritten.
+            gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$tag" -f "sha=$env:GITHUB_SHA" --silent
+            if ($LASTEXITCODE) { throw 'Could not create a new release tag' }
+          }
           $zip = 'dist/tou-ping-win-x64.zip'
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           $notes = Join-Path $env:RUNNER_TEMP 'release.md'
@@ -53,6 +76,12 @@ jobs:
             ''
             '按 Win + P 选择「扩展」。放映 PPT 需要本机安装 PowerPoint 或 WPS 演示。'
             ''
+            if ($tag -eq 'v0.2.0') {
+              '本版新增大屏滑动翻页、图片缩放与批注、视频和音乐控制。音乐、视频可分别指定音频设备，试听支持独立输出。'
+              ''
+              '首次使用请打开「设置 → 投屏环境检测与声音设置」，检查画面、触控和测试音。'
+              ''
+            }
             "[使用说明](https://github.com/$env:GITHUB_REPOSITORY/blob/$tag/README.md) · [许可](https://github.com/$env:GITHUB_REPOSITORY/blob/$tag/LICENSE)"
             ''
             "SHA-256  $hash"
