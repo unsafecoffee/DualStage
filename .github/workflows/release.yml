@@ -1,0 +1,61 @@
+name: Windows release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build and verify Windows x64 package
+        shell: pwsh
+        run: |
+          $version = '0.0.0'
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+              throw 'Expected a stable release tag like v1.2.3'
+            }
+            $version = $env:GITHUB_REF_NAME.Substring(1)
+          }
+          ./Build-Release.ps1 -Version $version
+          Get-Content dist/tou-ping-win-x64.zip.sha256 | Add-Content $env:GITHUB_STEP_SUMMARY
+      - name: Publish tagged release
+        if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $zip = 'dist/tou-ping-win-x64.zip'
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $notes = Join-Path $env:RUNNER_TEMP 'release.md'
+          @(
+            '下载 **tou-ping-win-x64.zip**，完整解压后运行 **投屏软件.exe**。'
+            ''
+            '按 Win + P 选择「扩展」。放映 PPT 需要本机安装 PowerPoint 或 WPS 演示。'
+            ''
+            "[使用说明](https://github.com/$env:GITHUB_REPOSITORY/blob/$tag/README.md) · [许可](https://github.com/$env:GITHUB_REPOSITORY/blob/$tag/LICENSE)"
+            ''
+            "SHA-256  $hash"
+          ) | Set-Content $notes -Encoding utf8
+          gh release create $tag $zip "$zip.sha256" --repo $env:GITHUB_REPOSITORY --verify-tag --title "投屏软件 $tag · Windows x64" --notes-file $notes --generate-notes --latest
+          if ($LASTEXITCODE) { throw 'GitHub release creation failed' }
