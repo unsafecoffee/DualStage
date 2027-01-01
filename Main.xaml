@@ -1,4 +1,4 @@
-<Window x:Class="Desk" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="投屏软件" Width="1290" Height="786" MinWidth="1050" MinHeight="650" WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI" FontSize="14" Background="#F3F5FA" Foreground="#19253C" AllowDrop="True">
+<Window x:Class="Desk" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="双屏演示助手 · DualStage" Width="1290" Height="786" MinWidth="1050" MinHeight="650" WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI" FontSize="14" Background="#F3F5FA" Foreground="#19253C" AllowDrop="True">
 <Window.Resources>
 <Style TargetType="Button">
 <Setter Property="Background" Value="#EDF1F8"/><Setter Property="Foreground" Value="#25395B"/><Setter Property="Padding" Value="14,9"/><Setter Property="Margin" Value="3"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="Cursor" Value="Hand"/>
@@ -18,9 +18,9 @@
 </StackPanel>
 <StackPanel Orientation="Horizontal">
 <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="24" Foreground="#86ACFF"/>
-<TextBlock Text="投屏软件" Foreground="White" FontWeight="Bold" FontSize="19" Margin="12,0,27,0"/>
+<TextBlock Text="双屏演示助手" Foreground="White" FontWeight="Bold" FontSize="19" Margin="12,0,18,0"/>
 <Button Name="files" Content="工程  ﹀" Background="#30405A" Foreground="White"/>
-<TextBlock Foreground="#CCD7EB" Margin="12,0" Name="projectName" MaxWidth="224"/>
+<TextBlock Foreground="#CCD7EB" Margin="12,0" Name="projectName" MaxWidth="192"/>
 </StackPanel></DockPanel></Border>
 <Border DockPanel.Dock="Bottom" Padding="21,7" Background="#E9EEF6"><DockPanel>
 <TextBlock DockPanel.Dock="Right" Name="state" Foreground="#45577A" FontSize="12"/>
@@ -52,21 +52,21 @@
 <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
 <StackPanel Name="preTools" Orientation="Horizontal" HorizontalAlignment="Center" Height="44"/>
 <Slider Name="preSeek" Visibility="Hidden"/>
-<WrapPanel HorizontalAlignment="Center"><Button Name="take" Content="投屏  →" Foreground="White" Background="#305FEB" MinWidth="110"/><Button Name="first" Content="从开头投屏" Visibility="Collapsed"/><Button Name="zoom" Content="放大"/></WrapPanel></StackPanel>
+<WrapPanel HorizontalAlignment="Center"><Button Name="take" Content="开始演示  →" Foreground="White" Background="#305FEB" MinWidth="110"/><Button Name="first" Content="从开头演示" Visibility="Collapsed"/><Button Name="zoom" Content="放大"/></WrapPanel></StackPanel>
 <Border Background="#101929" CornerRadius="8"><Grid><StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
 <TextBlock Text="&#xE8B9;" FontFamily="Segoe MDL2 Assets" Foreground="#6D819F" FontSize="33" HorizontalAlignment="Center"/>
 <TextBlock Name="preHint" Text="请选择素材" Margin="0,14,0,0" Foreground="#ADBCD4"/></StackPanel>
 <Image Name="preImage"/></Grid></Border></DockPanel></Border><Border Grid.Column="1" Style="{StaticResource card}"><DockPanel>
 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-<TextBlock DockPanel.Dock="Left" Text="正在投屏" FontSize="18" FontWeight="Bold" Margin="0,0,14,0"/>
+<TextBlock DockPanel.Dock="Left" Text="正在演示" FontSize="18" FontWeight="Bold" Margin="0,0,14,0"/>
 <TextBlock Name="liveName" Foreground="#61718D" HorizontalAlignment="Right"/></DockPanel>
 <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
 <StackPanel Name="liveTools" Orientation="Horizontal" HorizontalAlignment="Center" Height="44"/>
 <Slider Name="liveSeek" Visibility="Hidden"/>
-<WrapPanel HorizontalAlignment="Center"><Button Name="black" Content="黑屏"/><Button Name="back" Content="恢复背景"/><Button Name="end" Content="结束投屏"/></WrapPanel></StackPanel>
+<WrapPanel HorizontalAlignment="Center"><Button Name="black" Content="黑屏"/><Button Name="back" Content="恢复背景"/><Button Name="end" Content="结束演示"/></WrapPanel></StackPanel>
 <Border Background="#101929" CornerRadius="8"><Grid><StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
 <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" Foreground="#6D819F" FontSize="33" HorizontalAlignment="Center"/>
-<TextBlock Name="liveHint" Text="暂未投屏" Margin="0,14,0,0" Foreground="#ADBCD4"/></StackPanel>
+<TextBlock Name="liveHint" Text="暂未演示" Margin="0,14,0,0" Foreground="#ADBCD4"/></StackPanel>
 <Image Name="liveImage"/></Grid></Border></DockPanel></Border>
 </Grid></Grid></DockPanel></Window>
 

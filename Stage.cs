@@ -266,7 +266,7 @@ public partial class Desk
                 if (!current.Silent) Mirror(videoVolume, row, false);
             }
             Add("音乐", () => { Draw(InkCanvasEditingMode.None); ShowBar(true); });
-            Add("结束投屏", BackgroundView);
+            Add("结束演示", BackgroundView);
         }
         Add("收起", () => { Draw(InkCanvasEditingMode.None); HideBar(); });
         stageBar.Child = new Viewbox { StretchDirection = StretchDirection.DownOnly, Child = row };

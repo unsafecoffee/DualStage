@@ -132,7 +132,7 @@ public partial class Desk
         var video=project.Copy(clipPath,"");
         project.Items.AddRange(new[]{image,video,another});
         Refresh();
-        var other=new Window {Title="投屏软件 · 焦点切换测试",Width=360,Height=180,Left=100,Top=100,
+        var other=new Window {Title="双屏演示助手 · 焦点切换测试",Width=360,Height=180,Left=100,Top=100,
             Content=new TextBlock{Text="正在验证副屏放映，请稍候",Margin=new Thickness(24)}};
         var main=new WindowInteropHelper(this).Handle;
         int switches=0;

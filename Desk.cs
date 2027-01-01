@@ -368,7 +368,7 @@ public partial class Desk : Window
         {
             var d = new OpenFileDialog
             {
-                Filter = "投屏工程|*.touping;*.zip"
+                Filter = "演示工程|*.touping;*.zip"
             };
             if (d.ShowDialog() == true)
                 Open(Project.Read(d.FileName));
@@ -461,7 +461,7 @@ public partial class Desk : Window
     ContextMenu Settings()
     {
         var m = new ContextMenu();
-        m.Items.Add(Entry("投屏环境检测与声音设置", Diagnostics));
+        m.Items.Add(Entry("演示环境检测与声音设置", Diagnostics));
         m.Items.Add(new Separator());
         foreach (bool use in new[]
         {

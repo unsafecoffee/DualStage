@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $dist = Join-Path $PSScriptRoot 'dist'
 $stage = Join-Path $dist ('build-' + [guid]::NewGuid().ToString('N'))
 $publish = Join-Path $stage 'Windows'
-$asset = 'tou-ping-win-x64.zip'
+$asset = 'DualStage-win-x64.zip'
 $zip = Join-Path $stage $asset
 New-Item -ItemType Directory -Path $publish -Force | Out-Null
 
@@ -30,7 +30,7 @@ Copy-Item "$root/ThirdPartyNotices.txt" "$publish/DotNet-Notices.txt"
 [IO.Compression.ZipFile]::CreateFromDirectory($publish, $zip, [IO.Compression.CompressionLevel]::Fastest, $false)
 $archive = [IO.Compression.ZipFile]::OpenRead($zip)
 try {
-    foreach ($file in '投屏软件.exe','投屏软件.dll','coreclr.dll','PresentationFramework.dll','libvlc/win-x64/libvlc.dll','LICENSE','LGPL-2.1.txt','NAudio.Core.dll','NAudio.Wasapi.dll','NAudio-LICENSE.txt','DotNet-LICENSE.txt','DotNet-Notices.txt','使用说明.txt','docs/main.png') {
+    foreach ($file in '双屏演示助手.exe','双屏演示助手.dll','coreclr.dll','PresentationFramework.dll','libvlc/win-x64/libvlc.dll','LICENSE','LGPL-2.1.txt','NAudio.Core.dll','NAudio.Wasapi.dll','NAudio-LICENSE.txt','DotNet-LICENSE.txt','DotNet-Notices.txt','使用说明.txt','docs/main.png') {
         if (!$archive.GetEntry($file).Length) { throw "Missing package file: $file" }
     }
     if ($archive.Entries.FullName -match '\.(pdb|log|pptx?|touping)$') { throw 'Unexpected files in package' }

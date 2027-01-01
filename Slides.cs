@@ -450,7 +450,7 @@ public class Pens
         Option("切换常驻 / 自动收起", () => pinned = !pinned);
         Option("结束放映", () =>
         {
-            if (MessageBox.Show(Overlay, "结束当前放映？", "投屏软件", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+            if (MessageBox.Show(Overlay, "结束当前放映？", "双屏演示助手", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
                 end();
         });
         more.Click += (_, _) =>

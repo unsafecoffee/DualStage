@@ -3,7 +3,8 @@
 <OutputType>WinExe</OutputType>
 <TargetFramework>net10.0-windows</TargetFramework>
 <VlcWindowsX86Enabled>false</VlcWindowsX86Enabled><VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms>
-<AssemblyName>投屏软件</AssemblyName>
+<AssemblyName>双屏演示助手</AssemblyName>
+<Product>双屏演示助手 · DualStage</Product><AssemblyTitle>双屏演示助手</AssemblyTitle><Company>DualStage contributors</Company>
 <RuntimeIdentifier>win-x64</RuntimeIdentifier>
 <SelfContained>true</SelfContained>
 <ApplicationManifest>app.manifest</ApplicationManifest>

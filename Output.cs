@@ -108,7 +108,7 @@ public partial class Desk
         Native.SetThreadExecutionState(0x80000003);
         Status();
         BackgroundView();
-        notice.Text = $"已开启{DisplayName(s)}输出。选择素材后点击投屏，未设置背景时显示黑色。";
+        notice.Text = $"已开启{DisplayName(s)}输出。选择素材后点击「开始演示」，未设置背景时显示黑色。";
         return true;
     }
 
@@ -124,7 +124,7 @@ public partial class Desk
         ink = null;
         Native.SetThreadExecutionState(0x80000000);
         Status();
-        liveHint.Text = "暂未投屏";
+        liveHint.Text = "暂未演示";
         UpdateOutputNotice();
     }
 
@@ -139,7 +139,7 @@ public partial class Desk
             _ when current.Path == project.Background => $"{target} · 默认背景 · {current.Name}",
             _ when current.Kind == "视频" && program.Ended => $"{target} · 视频已结束，停留末帧",
             _ when current.Kind == "视频" && current.End == "循环播放" => $"{target} · 循环播放 · {current.Name}",
-            _ => $"正在向{target}投屏 · {current.Name}"
+            _ => $"{target} · 正在演示 · {current.Name}"
         };
     }
 
@@ -312,7 +312,7 @@ public partial class Desk
         bool video = selected?.Kind == "视频";
         first.Visibility = video || draft != null ? Visibility.Visible : Visibility.Collapsed;
         preSeek.Visibility = video || selected?.Kind == "音频" ? Visibility.Visible : Visibility.Hidden;
-        take.Content = draft != null ? "从当前页投屏" : video ? "从此处投屏" : selected?.Kind == "音频" ? "播放音乐" : "投屏  →";
+        take.Content = draft != null ? "从当前页演示" : video ? "从此处演示" : selected?.Kind == "音频" ? "播放音乐" : "开始演示  →";
         if (draft != null)
         {
             Tool(preTools, "缩略图", PickPage);
@@ -340,7 +340,7 @@ public partial class Desk
                 RefreshSound();
                 if (preview.Device == null || preview.Device == music.Device || preview.Device == program.Device)
                 {
-                    notice.Text = "请在设置 → 投屏环境检测与声音设置中选择独立的试听设备";
+                    notice.Text = "请在设置 → 演示环境检测与声音设置中选择独立的试听设备";
                     return;
                 }
 

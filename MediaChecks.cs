@@ -155,7 +155,7 @@ public partial class Desk
             Tap("暂停");
             Check(!music.P.IsPlaying, "pause music");
             Tap("返回");
-            Tap("结束投屏");
+            Tap("结束演示");
             Check(current == null, "end picture");
             Select(clip);
             Pump(500);
@@ -172,7 +172,7 @@ public partial class Desk
             Check(program.Sound.Volume < 40, "volume");
             Tap("播放 / 暂停");
             Check(program.P.IsPlaying, "resume video");
-            Tap("结束投屏");
+            Tap("结束演示");
             Check(current == null && !notice.Text.Contains(clip.Name), "video end");
             Select(green);
             Take(false);

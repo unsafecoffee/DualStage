@@ -48,7 +48,7 @@ public partial class Desk
         var dialog = new Window
         {
             Owner = this,
-            Title = "投屏环境检测与声音设置",
+            Title = "演示环境检测与声音设置",
             Width = 660,
             MaxHeight = Math.Min(780, SystemParameters.WorkArea.Height - 42),
             SizeToContent = SizeToContent.Height,
